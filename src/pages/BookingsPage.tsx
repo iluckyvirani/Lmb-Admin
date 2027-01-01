@@ -89,7 +89,7 @@ export function BookingsPage() {
           Service bookings
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Leads stay LMB-branded on the website. Assign fulfillment to LMB self
+          Leads stay Luxury Wedding branded on the website. Assign fulfillment to Luxury Wedding self
           or a verified service partner.
         </p>
         <p className="mt-1 text-sm text-muted">
@@ -164,7 +164,7 @@ export function BookingsPage() {
                     <span className="text-xs text-muted">{b.city}</span>
                   </td>
                   <td className="px-4 py-3 text-muted">
-                    {b.assignedName || "LMB (self)"}
+                    {b.assignedName || "Luxury Wedding (self)"}
                   </td>
                   <td className="px-4 py-3 text-muted">
                     {new Date(b.eventDate).toLocaleDateString("en-IN", {
@@ -266,7 +266,7 @@ function BookingDrawer({
 
   function applyAssign() {
     if (assignValue === "lmb") {
-      onAssign("lmb", "LMB (self)");
+      onAssign("lmb", "Luxury Wedding (self)");
       return;
     }
     const partner = partners.find((p) => p.id === assignValue);
@@ -306,7 +306,7 @@ function BookingDrawer({
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-sm">
           <section>
             <h3 className="mb-1 text-xs tracking-wide text-muted uppercase">
-              Service (LMB catalog)
+              Service (Luxury Wedding catalog)
             </h3>
             <p className="text-white">{booking.serviceTitle}</p>
             <p className="text-muted">{booking.partnerName}</p>
@@ -318,14 +318,14 @@ function BookingDrawer({
               Assign fulfillment
             </h3>
             <p className="mb-2 text-xs text-muted">
-              Current: {booking.assignedName || "LMB (self)"}
+              Current: {booking.assignedName || "Luxury Wedding (self)"}
             </p>
             <select
               value={assignValue}
               onChange={(e) => setAssignValue(e.target.value)}
               className="w-full cursor-pointer border border-white/10 bg-background px-3 py-2 text-sm outline-none focus:border-gold/50"
             >
-              <option value="lmb">LMB (self / in-house)</option>
+              <option value="lmb">Luxury Wedding (self / in-house)</option>
               {partners.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} · {p.city}

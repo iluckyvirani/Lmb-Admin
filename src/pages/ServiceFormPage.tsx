@@ -8,7 +8,7 @@ import {
 } from "@/data/catalog";
 import { CloudinaryGalleryField } from "@/components/ui/CloudinaryGalleryField";
 
-const LMB_PARTNER = "LMB Official Store";
+const LMB_PARTNER = "Luxury Wedding Official Store";
 
 const inputClass =
   "mt-1 w-full border border-white/15 bg-background px-3 py-2.5 text-sm outline-none focus:border-gold";
@@ -155,7 +155,7 @@ export function ServiceFormPage() {
               {LMB_PARTNER}
             </p>
             <p className="mt-1 text-xs text-muted">
-              All services are listed as LMB on the website.
+              All services are listed as Luxury Wedding on the website.
             </p>
           </div>
           <label className="block text-sm text-muted">

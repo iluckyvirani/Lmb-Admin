@@ -29,7 +29,7 @@ export function Sidebar({ open, onClose }: Props) {
       >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
           <div>
-            <p className="font-heading text-lg text-white">LMB Admin</p>
+            <p className="font-heading text-lg text-white">Luxury Wedding Admin</p>
             <p className="text-[10px] tracking-[0.2em] text-gold uppercase">
               Bar Market
             </p>

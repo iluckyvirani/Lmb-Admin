@@ -219,7 +219,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         id,
         title: input.title,
         slug: input.slug || slugify(input.title),
-        partner: input.partner || "LMB Official Store",
+        partner: input.partner || "Luxury Wedding Official Store",
         category: input.category,
         priceFrom: Number(input.priceFrom) || 0,
         durationHours: Number(input.durationHours) || 1,

@@ -103,7 +103,7 @@ export function formatINR(amount: number) {
 }
 
 export const SEED_SETTINGS: StoreSettings = {
-  storeName: "LMB Bar Market",
+  storeName: "Luxury Wedding",
   tagline: "Premium bar equipment & event services",
   supportEmail: "care@lmb.demo",
   supportPhone: "9582810267",
@@ -126,7 +126,7 @@ export const SEED_TEMPLATES: NotifTemplate[] = [
     id: "nt1",
     key: "order_placed",
     name: "Order placed",
-    subject: "Your LMB order {{order_id}} is confirmed",
+    subject: "Your Luxury Wedding order {{order_id}} is confirmed",
     body: "Hi {{name}}, we received your order {{order_id}} for {{total}}. Track it anytime in My Orders.",
     channels: { email: true, whatsapp: true, in_app: true },
     sentCount: 0,

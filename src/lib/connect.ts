@@ -1,5 +1,5 @@
 /**
- * Admin API client — talks to LMB Express server.
+ * Admin API client — talks to Luxury Wedding Express server.
  * Falls back to mock seeds when the API is unreachable.
  */
 

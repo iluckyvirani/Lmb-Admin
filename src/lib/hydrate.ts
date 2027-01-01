@@ -99,7 +99,7 @@ export async function hydrateCatalog() {
       id: String(s.id),
       title: String(s.title),
       slug: String(s.slug),
-      partner: "LMB Official Store",
+      partner: "Luxury Wedding Official Store",
       category: String(s.category),
       priceFrom: Number(s.priceFrom),
       durationHours: Number(s.durationHours ?? 1),
@@ -243,9 +243,9 @@ export async function hydrateCommerceOps() {
     serviceId: String(b.serviceId ?? ""),
     serviceTitle: String(b.serviceTitle ?? ""),
     partnerId: String(b.vendorId ?? "v-lmb"),
-    partnerName: String(b.vendorName ?? "LMB Bar Market"),
+    partnerName: String(b.vendorName ?? "Luxury Wedding"),
     assignedTo: String(b.assignedTo ?? "lmb"),
-    assignedName: String(b.assignedName ?? "LMB (self)"),
+    assignedName: String(b.assignedName ?? "Luxury Wedding (self)"),
     customerId: "",
     customerName: String(b.customerName ?? ""),
     customerPhone: String(b.customerPhone ?? ""),
@@ -400,7 +400,7 @@ export async function hydratePlatform() {
 
   const s = settingsRes.settings ?? {};
   const settings: StoreSettings = {
-    storeName: String(s.storeName ?? "LMB Bar Market"),
+    storeName: String(s.storeName ?? "Luxury Wedding"),
     tagline: String(s.tagline ?? ""),
     supportEmail: String(s.supportEmail ?? ""),
     supportPhone: String(s.supportPhone ?? ""),

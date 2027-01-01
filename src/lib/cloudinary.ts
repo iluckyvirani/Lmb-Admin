@@ -1,5 +1,5 @@
 /**
- * Cloudinary signed upload via LMB API (API secret stays on server).
+ * Cloudinary signed upload via Luxury Wedding API (API secret stays on server).
  * Requires server/.env: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
  * Admin must be logged in (Bearer token).
  */

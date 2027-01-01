@@ -167,7 +167,7 @@ export function SettingsPage() {
             />
           </Field>
           <p className="text-xs text-muted">
-            Applied globally at checkout as LMB platform fee on product
+            Applied globally at checkout as Luxury Wedding platform fee on product
             subtotal (all vendors). Current:{" "}
             {draft.productCommissionPercent}% — e.g. ₹10,000 cart → ₹
             {Math.round((10000 * draft.productCommissionPercent) / 100)} fee.

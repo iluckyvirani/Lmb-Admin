@@ -1,6 +1,6 @@
-# LMB Admin
+# Luxury Wedding Admin
 
-React + TypeScript + Tailwind CSS (Vite) — dark/gold LMB theme.
+React + TypeScript + Tailwind CSS (Vite) — dark/gold Luxury Wedding theme.
 
 ## Docs
 

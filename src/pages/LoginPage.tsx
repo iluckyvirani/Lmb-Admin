@@ -57,7 +57,7 @@ export function LoginPage() {
 
       <div className="relative w-full max-w-md border border-white/10 bg-background-secondary/90 p-8 shadow-2xl backdrop-blur">
         <p className="text-[11px] tracking-[0.3em] text-gold uppercase">
-          LMB Admin
+          Luxury Wedding Admin
         </p>
         <h1 className="mt-3 font-heading text-3xl text-white">Sign in</h1>
         <p className="mt-2 text-sm text-muted">

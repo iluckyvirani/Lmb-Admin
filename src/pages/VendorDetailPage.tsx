@@ -334,7 +334,7 @@ export function VendorDetailPage() {
                 value: formatINR(orderGross),
               },
               {
-                label: `LMB commission (${data.commissionPercent}%)`,
+                label: `Luxury Wedding commission (${data.commissionPercent}%)`,
                 value: formatINR(commissionCut),
               },
             ].map((k) => (

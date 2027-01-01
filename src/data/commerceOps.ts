@@ -67,7 +67,7 @@ export type AdminBooking = {
   createdAt: string;
   serviceId: string;
   serviceTitle: string;
-  /** Catalog brand on website — always LMB for services */
+  /** Catalog brand on website — always Luxury Wedding for services */
   partnerId: string;
   partnerName: string;
   /** Fulfillment: "lmb" or verified service partner id */

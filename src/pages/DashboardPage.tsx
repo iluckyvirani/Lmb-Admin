@@ -110,7 +110,7 @@ export function DashboardPage() {
             Dashboard
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            LMB Bar Market ops — products, bookings, partners, and shipping at a
+            Luxury Wedding ops — products, bookings, partners, and shipping at a
             glance.
           </p>
         </div>

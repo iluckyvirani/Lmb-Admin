@@ -160,7 +160,7 @@ export function CommerceOpsProvider({ children }: { children: ReactNode }) {
                 assignedTo,
                 assignedName,
                 partnerId: "v-lmb",
-                partnerName: "LMB Bar Market",
+                partnerName: "Luxury Wedding",
               }
             : b,
         ),

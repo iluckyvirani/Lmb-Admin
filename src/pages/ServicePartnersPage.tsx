@@ -103,7 +103,7 @@ export function ServicePartnersPage() {
         </h1>
         <p className="mt-2 text-sm text-muted">
           Manually verify partners for selected service categories. Website
-          services stay LMB-branded; you assign booking leads after approval.
+          services stay Luxury Wedding branded; you assign booking leads after approval.
         </p>
       </div>
 
