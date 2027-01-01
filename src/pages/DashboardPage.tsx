@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Package,
@@ -12,15 +13,10 @@ import {
   TrendingUp,
   Clock,
 } from "lucide-react";
-import {
-  ACTIVITY_FEED,
-  DASHBOARD_KPIS,
-  LOW_STOCK,
-  RECENT_BOOKINGS,
-  RECENT_ORDERS,
-  WEEKLY_REVENUE,
-  formatINR,
-} from "@/data/mock";
+import { useCommerceOps } from "@/context/CommerceOpsContext";
+import { useCatalog } from "@/context/CatalogContext";
+import { apiRequest } from "@/lib/hydrate";
+import { formatINR } from "@/data/mock";
 import { cn } from "@/lib/cn";
 
 const QUICK = [
@@ -31,6 +27,19 @@ const QUICK = [
   { to: "/payments", label: "View payments", icon: CreditCard },
   { to: "/users", label: "Customers", icon: Users },
 ];
+
+const WEEK_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+type DashboardTotals = {
+  orders: number;
+  gmv: number;
+  vendors: number;
+  products: number;
+  customers: number;
+  openReturns: number;
+  mockBookings: number;
+  mockServices: number;
+};
 
 function statusClass(status: string) {
   const s = status.toLowerCase();
@@ -43,6 +52,7 @@ function statusClass(status: string) {
 }
 
 function formatWhen(iso: string) {
+  if (!iso) return "—";
   return new Date(iso).toLocaleString("en-IN", {
     day: "numeric",
     month: "short",
@@ -52,8 +62,42 @@ function formatWhen(iso: string) {
 }
 
 export function DashboardPage() {
-  const k = DASHBOARD_KPIS;
-  const maxWeek = Math.max(...WEEKLY_REVENUE.map((d) => d.amount));
+  const { orders, bookings } = useCommerceOps();
+  const { products } = useCatalog();
+  const [totals, setTotals] = useState<DashboardTotals | null>(null);
+
+  useEffect(() => {
+    apiRequest<{ dashboard: DashboardTotals }>("/admin/dashboard")
+      .then((res) => setTotals(res.dashboard))
+      .catch(() => undefined);
+  }, []);
+
+  const recentOrders = [...orders]
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .slice(0, 5);
+  const recentBookings = [...bookings]
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .slice(0, 4);
+  const lowStock = products
+    .filter((p) => p.stock <= 5)
+    .sort((a, b) => a.stock - b.stock)
+    .slice(0, 4);
+
+  const weeklyRevenue = (() => {
+    const now = new Date();
+    const buckets = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(now);
+      d.setDate(d.getDate() - (6 - i));
+      return { day: WEEK_DAYS[d.getDay()], key: d.toDateString(), amount: 0 };
+    });
+    for (const o of orders) {
+      const key = new Date(o.createdAt).toDateString();
+      const bucket = buckets.find((b) => b.key === key);
+      if (bucket) bucket.amount += o.total;
+    }
+    return buckets;
+  })();
+  const maxWeek = Math.max(1, ...weeklyRevenue.map((d) => d.amount));
 
   return (
     <>
@@ -84,9 +128,9 @@ export function DashboardPage() {
       {/* Revenue strip */}
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "Revenue today", value: k.revenueToday, icon: TrendingUp },
-          { label: "This week", value: k.revenueWeek, icon: TrendingUp },
-          { label: "This month", value: k.revenueMonth, icon: TrendingUp },
+          { label: "Total revenue", value: totals?.gmv ?? 0, icon: TrendingUp },
+          { label: "Orders", value: totals?.orders ?? 0, icon: TrendingUp, isCount: true },
+          { label: "Open returns", value: totals?.openReturns ?? 0, icon: TrendingUp, isCount: true },
         ].map((card) => (
           <div
             key={card.label}
@@ -99,7 +143,7 @@ export function DashboardPage() {
               <card.icon className="h-4 w-4 text-gold" strokeWidth={1.5} />
             </div>
             <p className="mt-3 font-heading text-3xl text-gold">
-              {formatINR(card.value)}
+              {card.isCount ? card.value : formatINR(card.value)}
             </p>
           </div>
         ))}
@@ -108,27 +152,27 @@ export function DashboardPage() {
       {/* Ops KPIs */}
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi
-          label="Orders"
-          value={String(k.ordersCount)}
-          hint={`${k.upcomingShipments} upcoming shipments`}
-          to="/orders"
-        />
-        <Kpi
           label="Bookings"
-          value={String(k.bookingsCount)}
-          hint={`${k.pendingBookings} pending requests`}
+          value={String(totals?.mockBookings ?? 0)}
+          hint={`${bookings.filter((b) => b.status === "pending").length} pending requests`}
           to="/bookings"
         />
         <Kpi
           label="Vendors"
-          value={String(k.vendorsCount)}
-          hint={`${k.pendingVendors} awaiting approval`}
+          value={String(totals?.vendors ?? 0)}
+          hint="Approved vendors"
           to="/vendors"
         />
         <Kpi
+          label="Products"
+          value={String(totals?.products ?? 0)}
+          hint="Active in catalog"
+          to="/products"
+        />
+        <Kpi
           label="Customers"
-          value={String(k.customersCount)}
-          hint="Active buyer accounts"
+          value={String(totals?.customers ?? 0)}
+          hint="Registered buyer accounts"
           to="/users"
         />
       </div>
@@ -142,11 +186,11 @@ export function DashboardPage() {
             </Link>
           </div>
           <div className="mt-5 flex items-end gap-2 sm:gap-3">
-            {WEEKLY_REVENUE.map((d) => {
-              const barH = Math.max(12, Math.round((d.amount / maxWeek) * 112));
+            {weeklyRevenue.map((d, i) => {
+              const barH = Math.max(4, Math.round((d.amount / maxWeek) * 112));
               return (
                 <div
-                  key={d.day}
+                  key={`${d.day}-${i}`}
                   className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
                 >
                   <span className="text-[10px] leading-none tabular-nums text-muted">
@@ -166,24 +210,38 @@ export function DashboardPage() {
 
         <section className="border border-white/10 bg-background-secondary p-5">
           <h2 className="font-heading text-xl text-white">Activity</h2>
-          <ul className="mt-4 space-y-3">
-            {ACTIVITY_FEED.map((a) => (
-              <li key={a.id} className="flex gap-3 text-sm">
-                <span
-                  className={cn(
-                    "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full",
-                    a.tone === "gold" && "bg-gold",
-                    a.tone === "alert" && "bg-amber-400",
-                    a.tone === "muted" && "bg-white/30",
-                  )}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="text-foreground/90">{a.text}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{a.time}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          {recentOrders.length === 0 && recentBookings.length === 0 ? (
+            <p className="mt-4 text-sm text-muted">No recent activity yet.</p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {recentOrders.slice(0, 3).map((o) => (
+                <li key={o.id} className="flex gap-3 text-sm">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+                  <span className="min-w-0 flex-1">
+                    <span className="text-foreground/90">
+                      Order {o.id} — {o.statusLabel}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {formatWhen(o.createdAt)}
+                    </span>
+                  </span>
+                </li>
+              ))}
+              {recentBookings.slice(0, 2).map((b) => (
+                <li key={b.id} className="flex gap-3 text-sm">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-white/30" />
+                  <span className="min-w-0 flex-1">
+                    <span className="text-foreground/90">
+                      Booking {b.id} — {b.serviceTitle}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {formatWhen(b.createdAt)}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 
@@ -200,24 +258,26 @@ export function DashboardPage() {
             Manage products →
           </Link>
         </div>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {LOW_STOCK.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-center justify-between gap-3 border border-amber-500/20 bg-background/40 px-3 py-3 text-sm"
-            >
-              <span className="min-w-0">
-                <span className="block truncate text-foreground">{item.title}</span>
-                <span className="text-xs text-muted">
-                  {item.vendor} · {item.sku}
+        {lowStock.length === 0 ? (
+          <p className="mt-4 text-sm text-muted">Nothing low on stock.</p>
+        ) : (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {lowStock.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center justify-between gap-3 border border-amber-500/20 bg-background/40 px-3 py-3 text-sm"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-foreground">{item.title}</span>
+                  <span className="text-xs text-muted">{item.vendor}</span>
                 </span>
-              </span>
-              <span className="shrink-0 border border-amber-400/40 px-2 py-0.5 text-xs text-amber-400">
-                {item.stock} left
-              </span>
-            </li>
-          ))}
-        </ul>
+                <span className="shrink-0 border border-amber-400/40 px-2 py-0.5 text-xs text-amber-400">
+                  {item.stock} left
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* Quick actions */}
@@ -259,28 +319,35 @@ export function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {RECENT_ORDERS.map((o) => (
+              {recentOrders.map((o) => (
                 <tr
                   key={o.id}
                   className="border-b border-white/5 transition-colors hover:bg-white/[0.02]"
                 >
                   <td className="px-5 py-3 font-medium text-gold">{o.id}</td>
-                  <td className="px-5 py-3">{o.customer}</td>
-                  <td className="px-5 py-3 text-muted">{o.vendor}</td>
+                  <td className="px-5 py-3">{o.customerName}</td>
+                  <td className="px-5 py-3 text-muted">{o.vendorName}</td>
                   <td className="px-5 py-3">
                     <span
                       className={cn(
                         "inline-block border px-2 py-0.5 text-[10px] tracking-wide uppercase",
-                        statusClass(o.status),
+                        statusClass(o.statusLabel),
                       )}
                     >
-                      {o.status}
+                      {o.statusLabel}
                     </span>
                   </td>
                   <td className="px-5 py-3">{formatINR(o.total)}</td>
                   <td className="px-5 py-3 text-muted">{formatWhen(o.createdAt)}</td>
                 </tr>
               ))}
+              {recentOrders.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-muted">
+                    No orders yet.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -309,29 +376,31 @@ export function DashboardPage() {
                 <th className="px-5 py-3 font-medium">Partner</th>
                 <th className="px-5 py-3 font-medium">Event</th>
                 <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium">From</th>
+                <th className="px-5 py-3 font-medium">Amount</th>
               </tr>
             </thead>
             <tbody>
-              {RECENT_BOOKINGS.map((b) => (
+              {recentBookings.map((b) => (
                 <tr
                   key={b.id}
                   className="border-b border-white/5 transition-colors hover:bg-white/[0.02]"
                 >
                   <td className="px-5 py-3 font-medium text-gold">{b.id}</td>
                   <td className="px-5 py-3">
-                    <span className="block">{b.service}</span>
+                    <span className="block">{b.serviceTitle}</span>
                     <span className="text-xs text-muted">
-                      {b.customer} · {b.guests} guests
+                      {b.customerName} · {b.guests} guests
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-muted">{b.partner}</td>
+                  <td className="px-5 py-3 text-muted">{b.partnerName}</td>
                   <td className="px-5 py-3">
-                    {new Date(b.eventDate).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                    {b.eventDate
+                      ? new Date(b.eventDate).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "—"}
                   </td>
                   <td className="px-5 py-3">
                     <span
@@ -343,9 +412,16 @@ export function DashboardPage() {
                       {b.status}
                     </span>
                   </td>
-                  <td className="px-5 py-3">{formatINR(b.priceFrom)}</td>
+                  <td className="px-5 py-3">{formatINR(b.amount)}</td>
                 </tr>
               ))}
+              {recentBookings.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-muted">
+                    No bookings yet.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

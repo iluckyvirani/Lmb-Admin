@@ -9,12 +9,19 @@ import { cn } from "@/lib/cn";
 export function ProductsPage() {
   const {
     products,
+    categories,
+    loading,
     setProductStatus,
     setProductFeatured,
   } = useCatalog();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"all" | PublishStatus>("all");
   const [selected, setSelected] = useState<string[]>([]);
+
+  const categoryLabel = useMemo(() => {
+    const map = new Map(categories.map((c) => [c.slug, c.label]));
+    return (slug: string) => map.get(slug) ?? slug;
+  }, [categories]);
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
@@ -169,7 +176,9 @@ export function ProductsPage() {
                     />
                     <div>
                       <p className="text-white">{p.title}</p>
-                      <p className="text-xs text-muted">{p.category}</p>
+                      <p className="text-xs text-muted">
+                        {categoryLabel(p.category)}
+                      </p>
                     </div>
                   </div>
                 </td>
@@ -224,7 +233,7 @@ export function ProductsPage() {
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={8} className="px-4 py-12 text-center text-muted">
-                  No products match your filters.
+                  {loading ? "Loading products…" : "No products match your filters."}
                 </td>
               </tr>
             )}

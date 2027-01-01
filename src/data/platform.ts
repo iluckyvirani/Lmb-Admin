@@ -120,6 +120,7 @@ export const SEED_SETTINGS: StoreSettings = {
   productCommissionPercent: 10,
 };
 
+/** Message template library — no backend yet, so these are starting definitions with no fabricated send history. */
 export const SEED_TEMPLATES: NotifTemplate[] = [
   {
     id: "nt1",
@@ -128,8 +129,7 @@ export const SEED_TEMPLATES: NotifTemplate[] = [
     subject: "Your LMB order {{order_id}} is confirmed",
     body: "Hi {{name}}, we received your order {{order_id}} for {{total}}. Track it anytime in My Orders.",
     channels: { email: true, whatsapp: true, in_app: true },
-    lastSentAt: "2026-08-12T18:22:00",
-    sentCount: 412,
+    sentCount: 0,
   },
   {
     id: "nt2",
@@ -138,8 +138,7 @@ export const SEED_TEMPLATES: NotifTemplate[] = [
     subject: "Shipped via {{courier}} — {{tracking_id}}",
     body: "Good news {{name}} — {{order_id}} is on the way. ETA {{eta}}.",
     channels: { email: true, whatsapp: true, in_app: true },
-    lastSentAt: "2026-08-12T16:05:00",
-    sentCount: 288,
+    sentCount: 0,
   },
   {
     id: "nt3",
@@ -148,8 +147,7 @@ export const SEED_TEMPLATES: NotifTemplate[] = [
     subject: "We got your {{service}} enquiry",
     body: "Thanks {{name}}. Our partner will review {{service}} for {{event_date}}. Ref {{booking_id}}.",
     channels: { email: true, whatsapp: true, in_app: false },
-    lastSentAt: "2026-08-13T11:05:00",
-    sentCount: 96,
+    sentCount: 0,
   },
   {
     id: "nt4",
@@ -158,8 +156,7 @@ export const SEED_TEMPLATES: NotifTemplate[] = [
     subject: "Confirmed — {{service}} on {{event_date}}",
     body: "{{partner}} is confirmed for your event. Guests: {{guests}}. Ref {{booking_id}}.",
     channels: { email: true, whatsapp: true, in_app: true },
-    lastSentAt: "2026-08-11T10:00:00",
-    sentCount: 54,
+    sentCount: 0,
   },
   {
     id: "nt5",
@@ -168,177 +165,16 @@ export const SEED_TEMPLATES: NotifTemplate[] = [
     subject: "{{order_id}} is out for delivery",
     body: "Your package is with the rider. Keep phone handy for OTP / delivery call.",
     channels: { email: false, whatsapp: true, in_app: true },
-    lastSentAt: "2026-08-13T10:30:00",
-    sentCount: 190,
+    sentCount: 0,
   },
 ];
 
-export const SEED_NOTIF_LOG: NotifLog[] = [
-  {
-    id: "nl1",
-    templateId: "nt1",
-    templateName: "Order placed",
-    channel: "whatsapp",
-    to: "+91 98765 43210",
-    refId: "LMB-1042",
-    status: "sent",
-    at: "2026-08-12T18:22:00",
-  },
-  {
-    id: "nl2",
-    templateId: "nt2",
-    templateName: "Order shipped",
-    channel: "email",
-    to: "neha@example.com",
-    refId: "LMB-1040",
-    status: "sent",
-    at: "2026-08-12T16:05:00",
-  },
-  {
-    id: "nl3",
-    templateId: "nt3",
-    templateName: "Booking enquiry received",
-    channel: "whatsapp",
-    to: "+91 98765 43210",
-    refId: "BK-2201",
-    status: "sent",
-    at: "2026-08-13T11:05:00",
-  },
-  {
-    id: "nl4",
-    templateId: "nt5",
-    templateName: "Out for delivery",
-    channel: "whatsapp",
-    to: "+91 98765 43210",
-    refId: "LMB-1042",
-    status: "queued",
-    at: "2026-08-13T10:30:00",
-  },
-  {
-    id: "nl5",
-    templateId: "nt1",
-    templateName: "Order placed",
-    channel: "email",
-    to: "rohan@example.com",
-    refId: "LMB-1037",
-    status: "failed",
-    at: "2026-08-11T19:10:00",
-  },
-];
+export const SEED_NOTIF_LOG: NotifLog[] = [];
 
-export const SEED_TICKETS: SupportTicket[] = [
-  {
-    id: "TK-501",
-    subject: "Delayed shipment LMB-1040",
-    customerName: "Rohan Kapoor",
-    customerPhone: "9900011223",
-    status: "open",
-    priority: "high",
-    assignee: "Meera Ops",
-    linkedOrderId: "LMB-1040",
-    createdAt: "2026-08-13T08:20:00",
-    updatedAt: "2026-08-13T09:00:00",
-    message: "Tracking shows shipped but no movement since yesterday.",
-    channel: "whatsapp",
-  },
-  {
-    id: "TK-500",
-    subject: "Wedding bar menu change",
-    customerName: "Aarav Mehta",
-    customerPhone: "9876543210",
-    status: "pending",
-    priority: "medium",
-    assignee: "Support Riya",
-    linkedBookingId: "BK-2201",
-    createdAt: "2026-08-12T15:40:00",
-    updatedAt: "2026-08-13T07:10:00",
-    message: "Need mocktail-heavy menu for half the guests.",
-    channel: "email",
-  },
-  {
-    id: "TK-499",
-    subject: "COD amount mismatch",
-    customerName: "Priya Nair",
-    customerPhone: "9777788899",
-    status: "open",
-    priority: "medium",
-    linkedOrderId: "LMB-1039",
-    createdAt: "2026-08-12T12:00:00",
-    updatedAt: "2026-08-12T12:00:00",
-    message: "Rider asked for more than order total.",
-    channel: "in_app",
-  },
-  {
-    id: "TK-498",
-    subject: "Damaged glassware",
-    customerName: "Neha Sharma",
-    customerPhone: "9811122233",
-    status: "resolved",
-    priority: "high",
-    assignee: "Support Riya",
-    linkedOrderId: "LMB-1041",
-    createdAt: "2026-08-10T11:00:00",
-    updatedAt: "2026-08-11T16:30:00",
-    message: "One coupe cracked. Replacement offered.",
-    channel: "email",
-  },
-  {
-    id: "TK-497",
-    subject: "OTP not received",
-    customerName: "Kabir Singh",
-    customerPhone: "9123456780",
-    status: "closed",
-    priority: "low",
-    assignee: "Meera Ops",
-    createdAt: "2026-08-09T09:15:00",
-    updatedAt: "2026-08-09T10:00:00",
-    message: "Login OTP delayed — demo mode fixed code works.",
-    channel: "whatsapp",
-  },
-];
+export const SEED_TICKETS: SupportTicket[] = [];
 
-export const SEED_STAFF: StaffAdmin[] = [
-  {
-    id: "a1",
-    name: "Anika Shah",
-    email: "anika@lmb.demo",
-    role: "super_admin",
-    active: true,
-    lastActiveAt: "2026-08-13T11:50:00",
-  },
-  {
-    id: "a2",
-    name: "Meera Ops",
-    email: "meera@lmb.demo",
-    role: "ops",
-    active: true,
-    lastActiveAt: "2026-08-13T11:20:00",
-  },
-  {
-    id: "a3",
-    name: "Support Riya",
-    email: "riya@lmb.demo",
-    role: "support",
-    active: true,
-    lastActiveAt: "2026-08-13T10:05:00",
-  },
-  {
-    id: "a4",
-    name: "Finance Kabir",
-    email: "finance@lmb.demo",
-    role: "finance",
-    active: true,
-    lastActiveAt: "2026-08-12T18:00:00",
-  },
-  {
-    id: "a5",
-    name: "Ex-Ops Dev",
-    email: "exops@lmb.demo",
-    role: "ops",
-    active: false,
-    lastActiveAt: "2026-06-01T12:00:00",
-  },
-];
+/** Falls back to whatever /admin/staff (admin_users) returns once hydrated. */
+export const SEED_STAFF: StaffAdmin[] = [];
 
 export const ROLE_LABEL: Record<AdminRole, string> = {
   super_admin: "Super Admin",
@@ -374,28 +210,17 @@ export const ROLE_PERMISSIONS: Record<AdminRole, string[]> = {
   ],
 };
 
-export const SALES_BY_CATEGORY: SalesByCategory[] = [
-  { category: "Ultimate kits", revenue: 428000, orders: 52 },
-  { category: "Glassware", revenue: 186500, orders: 94 },
-  { category: "Molecular tools", revenue: 152200, orders: 41 },
-  { category: "Mixing tools", revenue: 98500, orders: 77 },
-  { category: "Wedding services", revenue: 612000, orders: 18 },
-  { category: "Corporate / DJ", revenue: 244000, orders: 22 },
-];
+/** No reports backend yet — starts empty rather than showing fabricated numbers. */
+export const SALES_BY_CATEGORY: SalesByCategory[] = [];
 
-export const TOP_VENDORS: TopVendorRow[] = [
-  { vendorName: "LMB Official Store", revenue: 512000, orders: 128, rating: 4.9 },
-  { vendorName: "Event Pour Co.", revenue: 398000, orders: 34, rating: 4.8 },
-  { vendorName: "Crystal Pour Supplies", revenue: 186000, orders: 67, rating: 4.7 },
-  { vendorName: "ShakeCraft Tools", revenue: 94000, orders: 41, rating: 4.6 },
-];
+export const TOP_VENDORS: TopVendorRow[] = [];
 
 export const BOOKING_CONVERSION: BookingConversion = {
-  enquiries: 48,
-  confirmed: 29,
-  completed: 18,
-  cancelled: 7,
-  conversionRate: 60.4,
+  enquiries: 0,
+  confirmed: 0,
+  completed: 0,
+  cancelled: 0,
+  conversionRate: 0,
 };
 
 export const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {

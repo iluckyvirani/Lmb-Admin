@@ -88,6 +88,6 @@ export async function apiGet<T>(path: string, mock: T): Promise<T> {
 
 export const CONNECT_NOTES = [
   "Admin contexts hydrate from /api/admin/* on login.",
-  "Services & bookings remain mock on the server.",
+  "Services catalog is fixed in code; bookings are stored in the database.",
   "Set VITE_API_BASE_URL in admin/.env",
 ];

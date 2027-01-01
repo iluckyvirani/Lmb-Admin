@@ -4,7 +4,8 @@ import { useCatalog } from "@/context/CatalogContext";
 import { cn } from "@/lib/cn";
 
 export function CategoriesPage() {
-  const { categories, toggleCategoryVisible, addCategory } = useCatalog();
+  const { categories, loading, toggleCategoryVisible, addCategory } =
+    useCatalog();
   const [tab, setTab] = useState<"product" | "service">("product");
   const [label, setLabel] = useState("");
 
@@ -118,7 +119,7 @@ export function CategoriesPage() {
             {list.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-12 text-center text-muted">
-                  No categories yet.
+                  {loading ? "Loading categories…" : "No categories yet."}
                 </td>
               </tr>
             )}

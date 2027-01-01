@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useCatalog } from "@/context/CatalogContext";
-import {
-  PRODUCT_CATEGORIES,
-  VENDOR_OPTIONS,
-  slugify,
-  type PublishStatus,
-} from "@/data/catalog";
+import { usePeople } from "@/context/PeopleContext";
+import { slugify, type PublishStatus } from "@/data/catalog";
 import { CloudinaryGalleryField } from "@/components/ui/CloudinaryGalleryField";
 
 const inputClass =
@@ -38,13 +34,15 @@ export function ProductFormPage() {
   const { id } = useParams();
   const isNew = !id || id === "new";
   const navigate = useNavigate();
-  const { getProduct, saveProduct } = useCatalog();
+  const { getProduct, saveProduct, categories } = useCatalog();
+  const { vendors } = usePeople();
+  const productCategories = categories.filter((c) => c.kind === "product");
   const existing = !isNew ? getProduct(id) : undefined;
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
-  const [vendor, setVendor] = useState<string>(VENDOR_OPTIONS[0]);
-  const [category, setCategory] = useState<string>(PRODUCT_CATEGORIES[0]);
+  const [vendorId, setVendorId] = useState<string>("");
+  const [category, setCategory] = useState<string>("");
   const [subcategory, setSubcategory] = useState("");
   const [price, setPrice] = useState("0");
   const [mrp, setMrp] = useState("0");
@@ -60,12 +58,13 @@ export function ProductFormPage() {
   const [codAvailable, setCodAvailable] = useState(true);
   const [images, setImages] = useState<string[]>([]);
   const [savedMsg, setSavedMsg] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (existing) {
       setTitle(existing.title);
       setSlug(existing.slug);
-      setVendor(existing.vendor);
+      setVendorId(existing.vendorId ?? "");
       setCategory(existing.category);
       setSubcategory(existing.subcategory ?? "");
       setPrice(String(existing.price));
@@ -90,6 +89,15 @@ export function ProductFormPage() {
     }
   }, [existing]);
 
+  useEffect(() => {
+    if (isNew) {
+      if (!vendorId && vendors.length) setVendorId(vendors[0].id);
+      if (!category && productCategories.length)
+        setCategory(productCategories[0].slug);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isNew, vendors, productCategories]);
+
   if (!isNew && !existing) {
     return (
       <div className="py-16 text-center">
@@ -101,38 +109,47 @@ export function ProductFormPage() {
     );
   }
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (saving) return;
     const gallery = images.filter(Boolean);
-    const savedId = saveProduct({
-      id: isNew ? undefined : id,
-      title: title.trim() || "Untitled product",
-      slug: slug || slugify(title),
-      vendor,
-      category,
-      subcategory: subcategory.trim(),
-      price: Number(price),
-      mrp: Number(mrp),
-      stock: Number(stock),
-      status,
-      featured,
-      images: gallery,
-      image: gallery[0] ?? "",
-      description: description.trim(),
-      tags: tagsText
-        .split(/,|\n/)
-        .map((t) => t.trim())
-        .filter(Boolean),
-      specs: parseSpecs(specsText),
-      deliveryDaysMin: Number(deliveryMin) || 2,
-      deliveryDaysMax: Number(deliveryMax) || 5,
-      codAvailable,
-      rating: Number(rating) || 4.5,
-    });
-    setSavedMsg("Saved");
-    window.setTimeout(() => {
-      navigate(`/products/${savedId}`);
-    }, 400);
+    const vendorName =
+      vendors.find((v) => v.id === vendorId)?.name ?? "Unassigned";
+    setSaving(true);
+    try {
+      const savedId = await saveProduct({
+        id: isNew ? undefined : id,
+        title: title.trim() || "Untitled product",
+        slug: slug || slugify(title),
+        vendor: vendorName,
+        vendorId,
+        category,
+        subcategory: subcategory.trim(),
+        price: Number(price),
+        mrp: Number(mrp),
+        stock: Number(stock),
+        status,
+        featured,
+        images: gallery,
+        image: gallery[0] ?? "",
+        description: description.trim(),
+        tags: tagsText
+          .split(/,|\n/)
+          .map((t) => t.trim())
+          .filter(Boolean),
+        specs: parseSpecs(specsText),
+        deliveryDaysMin: Number(deliveryMin) || 2,
+        deliveryDaysMax: Number(deliveryMax) || 5,
+        codAvailable,
+        rating: Number(rating) || 4.5,
+      });
+      setSavedMsg("Saved");
+      window.setTimeout(() => {
+        navigate(`/products/${savedId}`);
+      }, 400);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -179,13 +196,13 @@ export function ProductFormPage() {
           <label className="block text-sm text-muted">
             Vendor
             <select
-              value={vendor}
-              onChange={(e) => setVendor(e.target.value)}
+              value={vendorId}
+              onChange={(e) => setVendorId(e.target.value)}
               className={inputClass}
             >
-              {VENDOR_OPTIONS.map((v) => (
-                <option key={v} value={v}>
-                  {v}
+              {vendors.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
                 </option>
               ))}
             </select>
@@ -197,9 +214,9 @@ export function ProductFormPage() {
               onChange={(e) => setCategory(e.target.value)}
               className={inputClass}
             >
-              {PRODUCT_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+              {productCategories.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.label}
                 </option>
               ))}
             </select>
@@ -374,9 +391,10 @@ export function ProductFormPage() {
         <div className="flex flex-wrap gap-3 pt-2">
           <button
             type="submit"
-            className="cursor-pointer bg-gold px-5 py-2.5 text-sm font-medium text-background hover:bg-gold-accent"
+            disabled={saving}
+            className="cursor-pointer bg-gold px-5 py-2.5 text-sm font-medium text-background hover:bg-gold-accent disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Save product
+            {saving ? "Saving…" : "Save product"}
           </button>
           <Link
             to="/products"

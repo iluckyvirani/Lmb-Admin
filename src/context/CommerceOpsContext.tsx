@@ -77,7 +77,8 @@ export function CommerceOpsProvider({ children }: { children: ReactNode }) {
         setBookings(data.bookings.length ? data.bookings : SEED_BOOKINGS);
       })
       .catch(() => undefined);
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const getOrder = useCallback(
     (id: string) => orders.find((o) => o.id === id),

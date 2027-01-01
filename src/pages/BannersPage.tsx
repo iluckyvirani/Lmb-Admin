@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Link2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Link2, Plus } from "lucide-react";
 import { useGrowth } from "@/context/GrowthContext";
 import {
   BANNER_STATUS_LABEL,
@@ -8,6 +8,19 @@ import {
   type BannerStatus,
 } from "@/data/growth";
 import { cn } from "@/lib/cn";
+import { CloudinaryImageField } from "@/components/ui/CloudinaryImageField";
+
+const NEW_BANNER: Omit<AdminBanner, "id"> = {
+  placement: "home_carousel",
+  sortOrder: 1,
+  eyebrow: "",
+  title: "",
+  subtitle: "",
+  href: "/shop",
+  image: "",
+  status: "draft",
+  publishAt: new Date().toISOString().slice(0, 10),
+};
 
 function BannerBadge({ status }: { status: BannerStatus }) {
   return (
@@ -26,9 +39,11 @@ function BannerBadge({ status }: { status: BannerStatus }) {
 }
 
 export function BannersPage() {
-  const { banners, setBannerStatus, updateBanner, moveBanner } = useGrowth();
+  const { banners, createBanner, setBannerStatus, updateBanner, moveBanner } =
+    useGrowth();
   const [placement, setPlacement] = useState<"all" | BannerPlacement>("all");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const filtered = useMemo(() => {
     const list =
@@ -46,14 +61,24 @@ export function BannersPage() {
 
   return (
     <>
-      <div className="mb-6">
-        <p className="text-[11px] tracking-[0.25em] text-gold uppercase">
-          Growth & content
-        </p>
-        <h1 className="mt-2 font-heading text-3xl text-white">Banners</h1>
-        <p className="mt-2 text-sm text-muted">
-          Home carousel + mid-page promo · aligned with storefront slides
-        </p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] tracking-[0.25em] text-gold uppercase">
+            Growth & content
+          </p>
+          <h1 className="mt-2 font-heading text-3xl text-white">Banners</h1>
+          <p className="mt-2 text-sm text-muted">
+            Home carousel + mid-page promo · aligned with storefront slides
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          className="inline-flex cursor-pointer items-center gap-2 bg-gold px-4 py-2.5 text-sm font-medium text-background hover:bg-gold-accent"
+        >
+          <Plus className="h-4 w-4" />
+          Add banner
+        </button>
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -79,6 +104,12 @@ export function BannersPage() {
           </button>
         ))}
       </div>
+
+      {filtered.length === 0 && (
+        <p className="border border-white/10 bg-background-secondary p-8 text-center text-sm text-muted">
+          No banners yet. Click "Add banner" to create one.
+        </p>
+      )}
 
       <div className="space-y-3">
         {filtered.map((b) => (
@@ -168,7 +199,7 @@ export function BannersPage() {
       </div>
 
       {editing && (
-        <EditBannerModal
+        <BannerModal
           key={editing.id}
           banner={editing}
           onClose={() => setEditingId(null)}
@@ -178,19 +209,35 @@ export function BannersPage() {
           }}
         />
       )}
+
+      {creating && (
+        <BannerModal
+          banner={NEW_BANNER}
+          isNew
+          onClose={() => setCreating(false)}
+          onSave={async (patch) => {
+            await createBanner({ ...NEW_BANNER, ...patch });
+            setCreating(false);
+          }}
+        />
+      )}
     </>
   );
 }
 
-function EditBannerModal({
+function BannerModal({
   banner,
+  isNew,
   onClose,
   onSave,
 }: {
-  banner: AdminBanner;
+  banner: Omit<AdminBanner, "id">;
+  isNew?: boolean;
   onClose: () => void;
-  onSave: (patch: Partial<AdminBanner>) => void;
+  onSave: (patch: Omit<AdminBanner, "id">) => void;
 }) {
+  const [placement, setPlacement] = useState(banner.placement);
+  const [image, setImage] = useState(banner.image);
   const [eyebrow, setEyebrow] = useState(banner.eyebrow);
   const [title, setTitle] = useState(banner.title);
   const [subtitle, setSubtitle] = useState(banner.subtitle);
@@ -200,7 +247,7 @@ function EditBannerModal({
   const [status, setStatus] = useState(banner.status);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
       <button
         type="button"
         className="absolute inset-0 bg-black/60"
@@ -209,10 +256,28 @@ function EditBannerModal({
       />
       <div className="relative w-full max-w-lg border border-white/10 bg-background-secondary p-5 shadow-2xl">
         <p className="text-[11px] tracking-[0.2em] text-gold uppercase">
-          Edit banner
+          {isNew ? "New banner" : "Edit banner"}
         </p>
-        <h2 className="mt-1 font-heading text-2xl text-white">{banner.id}</h2>
+        <h2 className="mt-1 font-heading text-2xl text-white">
+          {isNew ? "Add banner" : title}
+        </h2>
         <div className="mt-4 grid gap-3 text-sm">
+          <select
+            value={placement}
+            onChange={(e) =>
+              setPlacement(e.target.value as AdminBanner["placement"])
+            }
+            className="cursor-pointer border border-white/10 bg-background px-3 py-2 outline-none focus:border-gold/50"
+          >
+            <option value="home_carousel">Home carousel</option>
+            <option value="mid_promo">Mid promo</option>
+          </select>
+          <CloudinaryImageField
+            value={image}
+            onChange={setImage}
+            folder="lmb/banners"
+            label="Banner image"
+          />
           <input
             value={eyebrow}
             onChange={(e) => setEyebrow(e.target.value)}
@@ -275,6 +340,9 @@ function EditBannerModal({
             type="button"
             onClick={() =>
               onSave({
+                placement,
+                sortOrder: banner.sortOrder,
+                image,
                 eyebrow,
                 title,
                 subtitle,

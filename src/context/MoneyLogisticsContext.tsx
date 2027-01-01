@@ -59,7 +59,8 @@ export function MoneyLogisticsProvider({ children }: { children: ReactNode }) {
         setRates(data.rates.length ? data.rates : SEED_RATES);
       })
       .catch(() => undefined);
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const setPaymentStatus = useCallback(
     (id: string, status: PaymentStatus, note?: string) => {
@@ -112,7 +113,23 @@ export function MoneyLogisticsProvider({ children }: { children: ReactNode }) {
   const updateZone = useCallback(
     (id: string, patch: Partial<ShippingZone>) => {
       setZones((prev) =>
-        prev.map((z) => (z.id === id ? { ...z, ...patch } : z)),
+        prev.map((z) => {
+          if (z.id !== id) return z;
+          const next = { ...z, ...patch };
+          void apiRequest("/admin/shipping/zones", {
+            method: "POST",
+            body: {
+              id: next.id,
+              name: next.name,
+              pincodePrefixes: next.pincodePrefixes,
+              etaMinDays: next.etaMinDays,
+              etaMaxDays: next.etaMaxDays,
+              baseRate: next.baseRate,
+              freeAbove: next.freeAbove,
+            },
+          }).catch(() => undefined);
+          return next;
+        }),
       );
     },
     [],
@@ -121,7 +138,22 @@ export function MoneyLogisticsProvider({ children }: { children: ReactNode }) {
   const updateRate = useCallback(
     (id: string, patch: Partial<ShippingRateRow>) => {
       setRates((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+        prev.map((r) => {
+          if (r.id !== id) return r;
+          const next = { ...r, ...patch };
+          void apiRequest("/admin/shipping/rates", {
+            method: "POST",
+            body: {
+              id: next.id,
+              zoneId: next.zoneId,
+              zoneName: next.zoneName,
+              weightKgMax: next.weightKgMax,
+              rate: next.rate,
+              rocketSurcharge: next.rocketSurcharge,
+            },
+          }).catch(() => undefined);
+          return next;
+        }),
       );
     },
     [],

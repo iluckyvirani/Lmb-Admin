@@ -55,6 +55,7 @@ export async function hydrateCatalog() {
       title: String(p.title),
       slug: String(p.slug),
       vendor: String(p.vendorName ?? p.vendorId ?? ""),
+      vendorId: String(p.vendorId ?? ""),
       category: String(p.category),
       subcategory: String(p.subcategory ?? ""),
       price: Number(p.price),

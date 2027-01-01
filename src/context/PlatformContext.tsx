@@ -68,7 +68,8 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
         if (data.staff.length) setStaff(data.staff);
       })
       .catch(() => undefined);
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const updateSettings = useCallback((patch: Partial<StoreSettings>) => {
     setSettings((prev) => {

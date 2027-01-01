@@ -43,7 +43,8 @@ export function PeopleProvider({ children }: { children: ReactNode }) {
         if (data.vendors.length) setVendors(data.vendors);
       })
       .catch(() => undefined);
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const setUserStatus = useCallback((id: string, status: UserStatus) => {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status } : u)));
